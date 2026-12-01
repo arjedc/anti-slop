@@ -15,7 +15,7 @@ It catches things like:
 ## Install
 
 ```sh
-git clone https://github.com/unknowndevice077/anti-slop ~/.claude/skills/anti-slop
+git clone https://github.com/arjedc/anti-slop ~/.claude/skills/anti-slop
 ```
 
 That's it. Claude Code picks it up next session. No API key, no config.
