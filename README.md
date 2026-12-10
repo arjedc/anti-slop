@@ -63,7 +63,7 @@ Test, seed and fixture files get a pass on placeholder names like Acme.
 ```yaml
 repos:
   - repo: https://github.com/arjedc/anti-slop
-    rev: v0.2.0
+    rev: v0.2.1
     hooks:
       - id: anti-slop
 ```
