@@ -12,29 +12,45 @@ It catches things like:
 - emoji bullets and "successfully!" in UI strings
 - `UserServiceFactoryImpl`-style abstraction nobody asked for
 
+## What it looks like
+
+```
+$ anti-slop src/
+src/Hero.tsx:1: note: comment restates code: 'loop through'
+src/Hero.tsx:3: warn: step narration comment: 'Step 1:'
+src/Hero.tsx:4: warn: filler word: 'Unlock the'
+src/Hero.tsx:4: warn: stock hero copy: 'Unlock the power'
+4 hits (3 warn, 1 note)
+```
+
+Exit code is 1 when there are warnings, so it fails a CI job or a commit.
+
 ## Install
+
+As a command line tool:
+
+```sh
+pip install git+https://github.com/arjedc/anti-slop
+anti-slop README.md src/
+```
+
+As a Claude Code skill, so Claude avoids the tells while it writes:
 
 ```sh
 git clone https://github.com/arjedc/anti-slop ~/.claude/skills/anti-slop
 ```
 
-That's it. Claude Code picks it up next session. No API key, no config.
+No API key, no config, no dependencies. Pure Python 3.9+.
 
-## Run the checker
-
-```sh
-python slop_check.py README.md src/Hero.tsx
-git diff | python slop_check.py -
-```
-
-Each hit prints as `file:line  severity  rule  'match'`. It exits 1 when it finds warnings, so it works as a pre-commit hook:
+## Use it
 
 ```sh
-# .git/hooks/pre-commit
-git diff --cached | python ~/.claude/skills/anti-slop/slop_check.py -
+anti-slop README.md src/Hero.tsx     # files
+anti-slop src/                       # whole folder (skips node_modules, .git, build output)
+git diff | anti-slop -               # only the lines you added
 ```
 
-Useful flags:
+Flags:
 
 - `--min warn` hides the softer notes
 - `--json` for tooling
@@ -42,13 +58,31 @@ Useful flags:
 
 Test, seed and fixture files get a pass on placeholder names like Acme.
 
+### pre-commit
+
+```yaml
+repos:
+  - repo: https://github.com/arjedc/anti-slop
+    rev: v0.2.0
+    hooks:
+      - id: anti-slop
+```
+
+### GitHub Actions
+
+```yaml
+- uses: actions/checkout@v4
+- run: pip install git+https://github.com/arjedc/anti-slop
+- run: git diff origin/main...HEAD | anti-slop --min warn -
+```
+
 ## Tests
 
 ```sh
 python -m unittest test_slop_check
 ```
 
-27 tests. The rules were tuned against about 600 real files to cut false alarms.
+28 tests. The rules were tuned against about 600 real files to cut false alarms.
 
 ## License
 

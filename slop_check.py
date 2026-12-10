@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Flag AI-looking text in files or a unified diff. Heuristic, read each hit."""
-import argparse, json, re, sys
+import argparse, json, os, re, sys
 
 W, N = "warn", "note"
 
@@ -108,15 +108,31 @@ def from_diff(text):
     return files
 
 
+SKIP_DIRS = {".git", "node_modules", "__pycache__", "dist", "build", ".venv", "venv"}
+TEXT_EXT = {".md", ".txt", ".py", ".js", ".jsx", ".ts", ".tsx", ".html", ".css", ".java", ".go", ".rs", ".c", ".cpp", ".cs", ".rb", ".php", ".lua", ".luau", ".kt", ".swift", ".vue", ".svelte"}
+
+
+def expand(paths):
+    for p in paths:
+        if p != "-" and os.path.isdir(p):
+            for root, dirs, names in os.walk(p):
+                dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+                for n in sorted(names):
+                    if os.path.splitext(n)[1].lower() in TEXT_EXT:
+                        yield os.path.join(root, n)
+        else:
+            yield p
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("paths", nargs="+", help="files, or - for a diff on stdin")
+    ap = argparse.ArgumentParser(prog="anti-slop", description="Flag AI tells in code, UI copy and prose.")
+    ap.add_argument("paths", nargs="+", help="files, folders, or - for a diff on stdin")
     ap.add_argument("--min", choices=[N, W], default=N)
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # windows console is cp1252
     hits = []
-    for p in a.paths:
+    for p in expand(a.paths):
         if p == "-":
             for f, ls in from_diff(sys.stdin.read()).items():
                 hits += scan_lines(f, ls)

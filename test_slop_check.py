@@ -120,5 +120,15 @@ class CLI(unittest.TestCase):
         os.unlink(f.name)
 
 
+class Folders(unittest.TestCase):
+    def test_scans_folder_and_skips_node_modules(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "node_modules"))
+            for sub in ("a.md", os.path.join("node_modules", "b.md")):
+                with open(os.path.join(d, sub), "w") as f:
+                    f.write("We delve into it." + chr(10))
+            self.assertEqual(list(sc.expand([d])), [os.path.join(d, "a.md")])
+
+
 if __name__ == "__main__":
     unittest.main()

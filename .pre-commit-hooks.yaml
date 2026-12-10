@@ -1,0 +1,6 @@
+- id: anti-slop
+  name: anti-slop
+  description: Flag AI tells in code and prose
+  entry: anti-slop --min warn
+  language: python
+  types: [text]
